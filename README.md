@@ -1,8 +1,8 @@
 # EvaLedger
 
-EvaLedger is a banking synchronization iOS application designed to demonstrate correct, robust financial synchronization, crash recovery, and failure handling between a mobile client and a banking ledger under adversarial network conditions.
+An iOS banking demo about one question: if a payment request gets no answer, did the money move? It saves each attempt before sending it, recovers interrupted ones after relaunch and reconciles them against the bank's transaction feed. A fake bank reproduces lost responses, duplicates and late rejections.
 
-Built with Swift 5 (`SWIFT_VERSION = 5.0` with Xcode 16 approachable concurrency and default MainActor isolation), SwiftUI + Observation, iOS 17.0+, and zero third-party dependencies.
+SwiftUI, iOS 17+, no third-party dependencies.
 
 ---
 
@@ -24,7 +24,7 @@ xcodebuild test \
   -quiet
 ```
 
-All 76 tests across 17 suites are implemented purely in **Swift Testing** (`import Testing`, `@Test`, `#expect`) — no XCTest, no external network calls, no localhost servers, and zero wall-clock sleeps. The entire test suite runs deterministically in about a second, with no wall-clock sleeps.
+All 76 tests across 17 suites are implemented purely in **Swift Testing** (`import Testing`, `@Test`, `#expect`) — no XCTest, no external network calls, no localhost servers, and zero wall-clock sleeps. The suite is deterministic and runs in about a second.
 
 ---
 
@@ -41,19 +41,7 @@ In `#if DEBUG` builds, tap the top-right ladybug icon to open the Bank Remote Co
 
 ---
 
-## Build Configuration
-- **Deployment Target**: `IPHONEOS_DEPLOYMENT_TARGET = 17.0` (supports iOS 17.0+ devices and simulators).
-- **Concurrency & Language Settings**:
-  - `SWIFT_VERSION = 5.0`
-  - `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`
-  - `SWIFT_APPROACHABLE_CONCURRENCY = YES`
-  - `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES`
-  - Switching to Swift 6 mode triggers strict concurrency diagnostics: closures passed across actor boundaries trigger `sending value of non-Sendable type '(inout LedgerState) -> ()' risks causing data races [#RegionIsolation::SendingRisksDataRace]`, and global shared mutable state in `FakeBank` triggers `static property 'registry' is not concurrency-safe [#MutableGlobalVariable]`.
-- **Project Structure**: The project file on disk is `EvaLedger.xcodeproj/project.xcproj`, a text/JSON-like format with file-system synchronized folder groups. Clean clones run with zero configuration and no machine-specific paths.
-
----
-
-## Architecture Overview (10 lines)
+## Architecture
 1. **Single Source of Truth**: All app state is held in a single Codable JSON `LedgerState` persisted atomically with versioning.
 2. **Pure Projection**: The UI renders a pure projection (`LedgerProjection`) of `LedgerState`; no parallel view-layer state exists.
 3. **Write-Ahead Persistence**: Tapping send writes the attempt as `.sending` to disk *before* dispatching any HTTP request.
@@ -117,7 +105,7 @@ The fake bank lives in a single, self-contained file: `EvaLedger/Fake/FakeBank.s
 ---
 
 ## More Documentation
-- **[NOTES.md](NOTES.md)**: Architectural decisions, failure handling table, most effective prompt, concrete AI correction, future roadmap, and 50,000 transaction scaling analysis.
+- **[NOTES.md](NOTES.md)**: design decisions, failure handling and scaling notes
 - **[docs/AGENTS.md](docs/AGENTS.md)**: Master working agreement, bank API contract, and non-negotiable correctness invariants.
 - **[docs/PLAN.md](docs/PLAN.md)**: Up-front architecture and implementation plan generated before writing production code.
 - **[docs/PROMPTS.md](docs/PROMPTS.md)**: Complete ordered prompt log covering Prompts 1 through 16.
